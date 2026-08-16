@@ -1,0 +1,14 @@
+{
+  "name": "static-demo-gate",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "\u9759\u6001\u9875\u9762 Demo\uff1a\u5148\u642d\u95f8\u95e8\uff0c\u518d\u5199\u529f\u80fd",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

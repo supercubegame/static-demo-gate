@@ -1,0 +1,14 @@
+{
+  "name": "static-demo-gate",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "静态页面 Demo：先搭闸门，再写功能",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

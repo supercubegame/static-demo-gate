@@ -1,0 +1,55 @@
+name: gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write        # commit 评论那条通道需要它
+  pull-requests: write   # PR 评论那条通道需要它
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # 闸门这步允许失败继续，否则报告传不回来；最后再用单独一步让 job 真的红。
+      - name: verify gate
+        id: verify
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/verify.mjs
+      - name: report back
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GATE_OUTCOME: ${{ steps.verify.outcome }}
+        run: bash scripts/report.sh
+      - name: fail if gate failed
+        if: steps.verify.outcome != 'success'
+        run: |
+          echo "闸门未通过，逐项原因见本次提交或 PR 上的闸门报告评论"
+          exit 1
+
+  attest:
+    needs: gate
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: attest report delivered
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/attest.sh
